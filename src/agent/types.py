@@ -45,6 +45,9 @@ class SQLAgentState(MessagesState):
     sql_result: dict[str, Any]
     user_query: str
     sql_agreement: float | None
+    is_complex: bool
+    sql_candidate_direct: dict[str, Any]
+    sql_candidate_decomposed: dict[str, Any]
 
 
 # Types used by sanity_checker_agent.py

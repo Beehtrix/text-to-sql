@@ -5,13 +5,35 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from agent import score_violations
-from agent.sql_agent import _sql_matches, call_llm
+from agent.sql_agent_fns import (
+    _sql_matches,
+    classify_complexity,
+    generate_sql as generate_sql_node,
+    generate_sql_candidate_decomposed,
+    generate_sql_candidate_direct,
+    select_sql_candidate,
+)
+from agent.sql_agent import agent as sql_agent
 from agent.types import QueryComplexity, SanityViolationType, SQLResult, Violation
 from query import _average_scores
 from unittest.mock import patch
 
 
 class QueryConfidenceTests(unittest.TestCase):
+    def test_sql_agent_graph_compiles_and_exposes_expected_nodes(self):
+        graph = sql_agent.get_graph()
+
+        self.assertTrue(
+            {
+                "classify_complexity",
+                "generate_sql",
+                "generate_sql_candidate_direct",
+                "generate_sql_candidate_decomposed",
+                "select_sql_candidate",
+                "ask_question",
+            }.issubset(graph.nodes)
+        )
+
     def make_violation(self, category):
         return Violation(category=category, reason="test", severity=0.5)
 
@@ -57,16 +79,16 @@ class QueryConfidenceTests(unittest.TestCase):
             )
         )
 
-    @patch("agent.sql_agent._generate_sql")
-    @patch("agent.sql_agent.get_llm")
+    @patch("agent.sql_agent_fns._generate_sql")
+    @patch("agent.sql_agent_fns.get_llm")
     def test_complex_queries_use_two_strategies_and_record_agreement(
-        self, get_llm, generate_sql
+        self, get_llm, generate_sql_mock
     ):
         classifier = get_llm.return_value.with_structured_output.return_value
         classifier.invoke.return_value = QueryComplexity(
             is_complex=True, reason="Multiple joins and aggregations"
         )
-        generate_sql.side_effect = [
+        generate_sql_mock.side_effect = [
             SQLResult(
                 sql_query="SELECT COUNT(*) FROM orders",
                 explanation="Count orders",
@@ -81,11 +103,13 @@ class QueryConfidenceTests(unittest.TestCase):
             ),
         ]
 
-        result = call_llm({"messages": [], "user_query": "Count orders"})
+        direct = generate_sql_candidate_direct({"messages": []})
+        decomposed = generate_sql_candidate_decomposed({"messages": []})
+        result = select_sql_candidate({**direct, **decomposed})
 
-        self.assertEqual(generate_sql.call_count, 2)
+        self.assertEqual(generate_sql_mock.call_count, 2)
         self.assertEqual(
-            [call.args[1] for call in generate_sql.call_args_list],
+            [call.args[1] for call in generate_sql_mock.call_args_list],
             [
                 "Generate the clearest direct SQL solution. Prefer a straightforward SELECT "
                 "with explicit joins and avoid CTEs unless they materially improve clarity.",
@@ -96,24 +120,28 @@ class QueryConfidenceTests(unittest.TestCase):
         )
         self.assertEqual(result["sql_agreement"], 1.0)
 
-    @patch("agent.sql_agent._generate_sql")
-    @patch("agent.sql_agent.get_llm")
+    @patch("agent.sql_agent_fns._generate_sql")
+    @patch("agent.sql_agent_fns.get_llm")
     def test_simple_queries_use_one_generation_and_no_agreement_score(
-        self, get_llm, generate_sql
+        self, get_llm, generate_sql_mock
     ):
         get_llm.return_value.with_structured_output.return_value.invoke.return_value = (
             QueryComplexity(is_complex=False, reason="Simple lookup")
         )
-        generate_sql.return_value = SQLResult(
+        generate_sql_mock.return_value = SQLResult(
             sql_query="SELECT * FROM orders",
             explanation="List orders",
             confidence=0.8,
             tables_and_columns=[],
         )
 
-        result = call_llm({"messages": [], "user_query": "List orders"})
+        classify_result = classify_complexity(
+            {"messages": [], "user_query": "List orders"}
+        )
+        result = generate_sql_node({"messages": []})
 
-        generate_sql.assert_called_once_with([])
+        self.assertFalse(classify_result["is_complex"])
+        generate_sql_mock.assert_called_once_with([])
         self.assertIsNone(result["sql_agreement"])
 
 
