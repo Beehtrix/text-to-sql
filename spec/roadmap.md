@@ -12,8 +12,7 @@ All gaps from the project review are represented below as roadmap features, incl
 
 ## Phase 0 — Establish a reliable baseline
 
-- [ ] **R0.1 — Baseline and traceability.** Map each source-spec requirement to code, tests, and an acceptance check; record current behavior and known limitations. Keep this roadmap synchronized with implementation.
-  > In progress on `feature/r0-1-baseline-and-traceability`. Planning: `feature-spec/spec.md`, `plan.md`, `val.md`. Durable docs: [docs/traceability.md](../docs/traceability.md), [docs/baseline.md](../docs/baseline.md). Checkbox remains unchecked until verified.
+- [x] **R0.1 — Baseline and traceability.** Map each source-spec requirement to code, tests, and an acceptance check; record current behavior and known limitations. Keep this roadmap synchronized with implementation.
 - [ ] **R0.2 — Automated baseline.** Keep unit tests green and add a documented smoke test for API → query flow → database. Current unit suite was observed passing (26 tests); this is not end-to-end coverage.
 - [ ] **R0.3 — Configuration and errors.** Centralize configurable thresholds (similarity, scan budget, row cap, subquery depth, timeouts) and provide consistent, safe API errors. Test boundary cases.
 
