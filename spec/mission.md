@@ -1,4 +1,4 @@
-# Brownfield Plan — Text-to-SQL
+# Brownfield Mission — Text-to-SQL
 
 This document, `roadmap.md`, and `tech-stack.md` together form the project constitution. They describe the current system and govern its incremental evolution; they do not authorize a rewrite.
 
@@ -41,4 +41,4 @@ The Obsidian source specification is `Text-To-SQL/Spec.md`; the repository map i
 
 ## Definition of done
 
-A roadmap feature is done only when its acceptance criteria are met, tests pass, relevant documentation/configuration is updated, and safety/privacy implications are reviewed. Evaluation-dependent claims must cite a reproducible report. The roadmap is authoritative for sequencing and status; update it as work lands rather than treating this plan as a checklist of completed work.
+A roadmap feature is done only when its acceptance criteria are met, tests pass, relevant documentation/configuration is updated, and safety/privacy implications are reviewed. Evaluation-dependent claims must cite a reproducible report. The roadmap is authoritative for sequencing and status; update it as work lands rather than treating this mission as a checklist of completed work.
