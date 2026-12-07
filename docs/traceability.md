@@ -9,7 +9,7 @@
 | Branch | `feature/r0-1-baseline-and-traceability` |
 | Update owner | Whoever changes behavior covered by a row; update the row and refresh this header. |
 
-The R0.1 documentation changes are uncommitted working-tree changes relative to `5ab3e2c`; product code matches `a096bd1`. Re-verify the cited behavior before refreshing the commit.
+The R0.1 documentation changes are committed on `feature/r0-1-baseline-and-traceability`; product code matches `a096bd1`. Re-verify the cited behavior before refreshing the commit.
 
 Related documents:
 
