@@ -2,9 +2,17 @@
 
 All gaps from the project review are represented below as roadmap features, including items that are partially implemented. Status reflects the review of the current repository, not a promise of completion. Sequence is dependency-aware; retain existing working behavior while improving it.
 
+## Status notation
+
+- `[ ]` means the item is not complete and verified.
+- `[x]` means the item is complete and verified with evidence.
+- A feature may be partially implemented while its checkbox remains unchecked.
+- [Current status and known limitations](../docs/baseline.md) records what the system verifiably does today.
+- [Requirement traceability](../docs/traceability.md) maps product requirements to code, tests, acceptance checks, and gaps.
+
 ## Phase 0 — Establish a reliable baseline
 
-- [ ] **R0.1 — Baseline and traceability.** Map each source-spec requirement to code, tests, and an acceptance check; record current behavior and known limitations. Keep this roadmap synchronized with implementation.
+- [x] **R0.1 — Baseline and traceability.** Map each source-spec requirement to code, tests, and an acceptance check; record current behavior and known limitations. Keep this roadmap synchronized with implementation.
 - [ ] **R0.2 — Automated baseline.** Keep unit tests green and add a documented smoke test for API → query flow → database. Current unit suite was observed passing (26 tests); this is not end-to-end coverage.
 - [ ] **R0.3 — Configuration and errors.** Centralize configurable thresholds (similarity, scan budget, row cap, subquery depth, timeouts) and provide consistent, safe API errors. Test boundary cases.
 

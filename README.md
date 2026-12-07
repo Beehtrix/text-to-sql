@@ -48,10 +48,10 @@ Install the Python dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Point it at the sample database and write the extracted context to a file:
+Point it at the sample database by setting `DATABASE_URL` to a SQLAlchemy PostgreSQL URL using the `psycopg` driver, then write the extracted context to a file:
 
 ```bash
-export DATABASE_URL='postgresql+psycopg://isaac@/text2sql_sample'
+export DATABASE_URL='<your-local-postgresql-url>'
 python schema_introspector.py --schema retail --output schema_context.json
 ```
 
@@ -73,6 +73,11 @@ Run the tests with:
 ```bash
 uv run python -m unittest discover -s tests
 ```
+
+## Project baseline and traceability
+
+- [Requirement traceability](docs/traceability.md) maps each product requirement to its code, tests, acceptance check, known gaps, and owning roadmap item.
+- [Baseline](docs/baseline.md) records the verified environment, current behavior by lifecycle stage, known limitations, and what has not been verified.
 
 ## In-memory schema retrieval
 
@@ -102,7 +107,7 @@ Vectors are held in memory and recomputed at startup. The threshold is model- an
 `src/enrichment.py` adds up to five live example rows per retrieved table or view. Table rows are ordered by primary key when available; common personal and free-text columns are redacted by default. The shared JSON context and enrichment shapes are typed in `src/types.py`. To build and print the prompt:
 
 ```bash
-export DATABASE_URL='postgresql+psycopg:///text2sql_sample'
+export DATABASE_URL='<your-local-postgresql-url>'
 uv run src/main.py
 ```
 
